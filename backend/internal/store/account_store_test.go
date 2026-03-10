@@ -23,6 +23,8 @@ func testDB(t *testing.T) *sql.DB {
 	require.NoError(t, err)
 	require.NoError(t, db.Migrate(database))
 	t.Cleanup(func() {
+		database.Exec("DELETE FROM plaid_transactions")
+		database.Exec("DELETE FROM plaid_items")
 		database.Exec("DELETE FROM line_items")
 		database.Exec("DELETE FROM journal_entries")
 		database.Exec("DELETE FROM accounts")

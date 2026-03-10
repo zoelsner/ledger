@@ -9,6 +9,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/zachlefevre/ledger/backend/internal/db"
 	"github.com/zachlefevre/ledger/backend/internal/handler"
+	plaidClient "github.com/zachlefevre/ledger/backend/internal/plaid"
 	"github.com/zachlefevre/ledger/backend/internal/store"
 )
 
@@ -31,10 +32,18 @@ func main() {
 	accountStore := store.NewAccountStore(database)
 	entryStore := store.NewEntryStore(database)
 	balanceStore := store.NewBalanceStore(database)
+	plaidStore := store.NewPlaidStore(database)
 
 	ah := handler.NewAccountHandler(accountStore)
 	eh := handler.NewEntryHandler(entryStore)
 	bh := handler.NewBalanceHandler(balanceStore)
+
+	pc := plaidClient.NewClient(
+		os.Getenv("PLAID_CLIENT_ID"),
+		os.Getenv("PLAID_SECRET"),
+		os.Getenv("PLAID_ENV"),
+	)
+	ph := handler.NewPlaidHandler(pc, plaidStore, entryStore)
 
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
@@ -55,6 +64,12 @@ func main() {
 		r.Get("/entries/{id}", eh.GetByID)
 
 		r.Get("/balances", bh.GetAll)
+
+		r.Post("/plaid/link-token", ph.CreateLinkToken)
+		r.Post("/plaid/exchange", ph.Exchange)
+		r.Get("/plaid/items", ph.ListItems)
+		r.Post("/plaid/items/{id}/sync", ph.Sync)
+		r.Get("/plaid/items/{id}/transactions", ph.ListTransactions)
 	})
 
 	port := os.Getenv("PORT")
