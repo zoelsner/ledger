@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Double-Entry Accounting — Visual Explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-body: 'Sora', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface2: #172033;
+    --surface-elevated: #1c2842;
+    --border: rgba(255, 255, 255, 0.06);
+    --border-bright: rgba(255, 255, 255, 0.12);
+    --text: #e2e8f0;
+    --text-dim: #7a8ba3;
+    --gold: #d4a73a;
+    --gold-dim: rgba(212, 167, 58, 0.12);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59, 130, 246, 0.12);
+    --green: #34d399;
+    --green-dim: rgba(52, 211, 153, 0.12);
+    --red: #f87171;
+    --red-dim: rgba(248, 113, 113, 0.12);
+    --teal: #2dd4bf;
+    --teal-dim: rgba(45, 212, 191, 0.12);
+    --asset-color: #3b82f6;
+    --liability-color: #f87171;
+    --equity-color: #a78bfa;
+    --income-color: #34d399;
+    --expense-color: #fb923c;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface2: #f5f7fa;
+      --surface-elevated: #ffffff;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-bright: rgba(0, 0, 0, 0.15);
+      --text: #1a202c;
+      --text-dim: #64748b;
+      --gold: #9a7a2e;
+      --gold-dim: rgba(154, 122, 46, 0.08);
+      --blue: #2563eb;
+      --blue-dim: rgba(37, 99, 235, 0.08);
+      --green: #059669;
+      --green-dim: rgba(5, 150, 105, 0.08);
+      --red: #dc2626;
+      --red-dim: rgba(220, 38, 38, 0.08);
+      --teal: #0d9488;
+      --teal-dim: rgba(13, 148, 136, 0.08);
+      --asset-color: #2563eb;
+      --liability-color: #dc2626;
+      --equity-color: #7c3aed;
+      --income-color: #059669;
+      --expense-color: #ea580c;
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 30% 0%, var(--gold-dim) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 100%, var(--blue-dim) 0%, transparent 40%);
+    color: var(--text);
+    font-family: var(--font-body);
+    padding: 40px;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ============ NAV ============ */
+  .wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 0 40px;
+  }
+  .main { min-width: 0; }
+
+  .toc {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    padding: 14px 0;
+    grid-row: 1 / -1;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+  }
+  .toc::-webkit-scrollbar { width: 3px; }
+  .toc::-webkit-scrollbar-thumb { background: var(--surface-elevated); border-radius: 2px; }
+  .toc-title {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    padding: 0 0 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .toc a {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 5px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    line-height: 1.4;
+    margin-bottom: 1px;
+  }
+  .toc a:hover { color: var(--text); background: var(--surface2); }
+  .toc a.active { color: var(--gold); border-left-color: var(--gold); }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeScale {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes countUp {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes drawLine {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+  .anim { animation: fadeUp 0.5s ease-out both; animation-delay: calc(var(--i, 0) * 0.07s); }
+  .anim-scale { animation: fadeScale 0.4s ease-out both; animation-delay: calc(var(--i, 0) * 0.07s); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* ============ TYPOGRAPHY ============ */
+  h1 {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    text-wrap: balance;
+  }
+  h1 span { color: var(--gold); }
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-bottom: 48px;
+    font-family: var(--font-mono);
+  }
+  .sec-head {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 48px;
+    margin-bottom: 20px;
+    scroll-margin-top: 24px;
+  }
+  .sec-head .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  h2 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+  }
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  p.lead {
+    font-size: 17px;
+    color: var(--text-dim);
+    max-width: 700px;
+    margin-bottom: 24px;
+    line-height: 1.7;
+  }
+
+  /* ============ CARDS ============ */
+  .ve-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  .ve-card--hero {
+    background: var(--surface-elevated);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+    padding: 32px 36px;
+  }
+  .ve-card--recessed {
+    background: var(--surface2);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+
+  /* ============ EQUATION HERO ============ */
+  .equation-hero {
+    text-align: center;
+    padding: 48px 36px;
+  }
+  .equation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 24px 0;
+  }
+  .eq-term {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 600;
+    padding: 14px 24px;
+    border-radius: 10px;
+    border: 2px solid;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .eq-term:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  }
+  .eq-term--asset { color: var(--asset-color); border-color: var(--asset-color); background: var(--blue-dim); }
+  .eq-term--liability { color: var(--liability-color); border-color: var(--liability-color); background: var(--red-dim); }
+  .eq-term--equity { color: var(--equity-color); border-color: var(--equity-color); background: rgba(167, 139, 250, 0.12); }
+  .eq-op {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-dim);
+  }
+  .equation-note {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-top: 16px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .equation-note strong { color: var(--text); }
+
+  /* ============ ACCOUNT TYPE GRID ============ */
+  .acct-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .acct-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    border-top: 3px solid;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .acct-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  .acct-card--asset { border-top-color: var(--asset-color); }
+  .acct-card--liability { border-top-color: var(--liability-color); }
+  .acct-card--equity { border-top-color: var(--equity-color); }
+  .acct-card--income { border-top-color: var(--income-color); }
+  .acct-card--expense { border-top-color: var(--expense-color); }
+  .acct-card .acct-type {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+  .acct-card--asset .acct-type { color: var(--asset-color); }
+  .acct-card--liability .acct-type { color: var(--liability-color); }
+  .acct-card--equity .acct-type { color: var(--equity-color); }
+  .acct-card--income .acct-type { color: var(--income-color); }
+  .acct-card--expense .acct-type { color: var(--expense-color); }
+  .acct-card h3 { font-size: 18px; margin-bottom: 8px; }
+  .acct-card .desc { font-size: 13px; color: var(--text-dim); margin-bottom: 12px; line-height: 1.5; }
+  .acct-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .acct-examples span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: var(--text-dim);
+  }
+
+  /* ============ DEBIT/CREDIT TABLE ============ */
+  .dc-table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .dc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .dc-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .dc-table th {
+    background: var(--surface-elevated);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 14px 20px;
+    text-align: left;
+    border-bottom: 2px solid var(--border-bright);
+    color: var(--text-dim);
+  }
+  .dc-table td {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .dc-table tbody tr { background: var(--surface); transition: background 0.15s; }
+  .dc-table tbody tr:nth-child(even) { background: var(--surface2); }
+  .dc-table tbody tr:hover { background: var(--surface-elevated); }
+  .dc-table .type-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .badge--asset { background: var(--blue-dim); color: var(--asset-color); }
+  .badge--liability { background: var(--red-dim); color: var(--liability-color); }
+  .badge--equity { background: rgba(167,139,250,0.12); color: var(--equity-color); }
+  .badge--income { background: var(--green-dim); color: var(--income-color); }
+  .badge--expense { background: rgba(251,146,60,0.12); color: var(--expense-color); }
+  .increase { color: var(--green); font-weight: 600; }
+  .decrease { color: var(--red); font-weight: 600; }
+  .normal-side {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--gold-dim);
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* ============ T-ACCOUNT ============ */
+  .t-account-demo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .t-account {
+    border: 1px solid var(--border-bright);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .t-account .t-header {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    padding: 10px;
+    border-bottom: 2px solid var(--border-bright);
+    background: var(--surface2);
+  }
+  .t-account .t-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 120px;
+  }
+  .t-side {
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .t-side--left { border-right: 1px solid var(--border-bright); }
+  .t-side-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  .t-entry {
+    padding: 4px 0;
+    display: flex;
+    justify-content: space-between;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .t-entry.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .t-entry .t-amount { font-weight: 600; }
+  .t-total {
+    border-top: 2px solid var(--border-bright);
+    margin-top: 8px;
+    padding-top: 8px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    opacity: 0;
+    transition: opacity 0.4s ease 0.3s;
+  }
+  .t-total.visible { opacity: 1; }
+
+  /* ============ JOURNAL ENTRY ============ */
+  .journal-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 700px;
+  }
+  .je-header {
+    background: var(--surface2);
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .je-header .je-desc {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .je-header .je-date {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .je-lines {
+    padding: 0;
+  }
+  .je-line {
+    display: grid;
+    grid-template-columns: 1fr 100px 100px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    align-items: center;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity 0.35s ease, transform 0.35s ease, background 0.2s;
+  }
+  .je-line.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .je-line:last-child { border-bottom: none; }
+  .je-line:hover { background: var(--surface2); }
+  .je-line .acct-name { font-weight: 500; }
+  .je-line .acct-name.indented { padding-left: 24px; color: var(--text-dim); }
+  .je-line .amount {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-align: right;
+    font-weight: 600;
+  }
+  .je-line .amount--debit { color: var(--gold); }
+  .je-line .amount--credit { color: var(--teal); }
+  .je-line-header {
+    display: grid;
+    grid-template-columns: 1fr 100px 100px;
+    padding: 10px 20px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .je-line-header span:not(:first-child) { text-align: right; }
+  .je-totals {
+    display: grid;
+    grid-template-columns: 1fr 100px 100px;
+    padding: 12px 20px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    border-top: 2px solid var(--border-bright);
+    background: var(--surface2);
+  }
+  .je-totals span:not(:first-child) { text-align: right; }
+  .je-totals .total-debit { color: var(--gold); }
+  .je-totals .total-credit { color: var(--teal); }
+
+  /* ============ EXAMPLE SELECTOR ============ */
+  .example-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .example-tab {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .example-tab:hover {
+    border-color: var(--gold);
+    color: var(--text);
+    background: var(--surface-elevated);
+  }
+  .example-tab.active {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+    color: var(--gold);
+  }
+
+  /* ============ FLOW VISUALIZATION ============ */
+  .flow-vis {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: center;
+    margin: 24px 0;
+    max-width: 700px;
+  }
+  .flow-box {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    transition: border-color 0.4s, box-shadow 0.4s;
+  }
+  .flow-box.active-debit {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px var(--gold-dim);
+  }
+  .flow-box.active-credit {
+    border-color: var(--teal);
+    box-shadow: 0 0 20px var(--teal-dim);
+  }
+  .flow-box .flow-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .flow-box .flow-acct {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .flow-box .flow-amount {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  .flow-arrow-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .flow-arrow-center svg {
+    width: 48px;
+    height: 24px;
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .flow-arrow-center svg.visible { opacity: 1; }
+  .flow-arrow-center .arrow-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  /* ============ BALANCE BAR ============ */
+  .balance-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .bal-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    transition: border-color 0.3s;
+  }
+  .bal-item.changed {
+    border-color: var(--gold);
+  }
+  .bal-item .bal-name {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .bal-item .bal-val {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    transition: color 0.3s;
+  }
+
+  /* ============ CALLOUT ============ */
+  .callout {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    margin: 20px 0;
+  }
+  .callout strong { color: var(--text); }
+
+  /* ============ SIDE-LABELS ============ */
+  .side-labels {
+    display: flex;
+    gap: 24px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+  .side-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .side-label .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 1000px) {
+    .wrap { grid-template-columns: 1fr; padding-top: 0; }
+    body { padding: 20px; }
+    .toc {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      max-height: none;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      margin: 0 -20px;
+      padding-left: 20px;
+      padding-right: 20px;
+      grid-row: auto;
+    }
+    .toc::-webkit-scrollbar { display: none; }
+    .toc-title { display: none; }
+    .toc a {
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-left: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 4px 4px 0 0;
+      padding: 6px 10px;
+      font-size: 10px;
+    }
+    .toc a.active { border-left: none; border-bottom-color: var(--gold); background: var(--surface); }
+    .main { padding-top: 20px; }
+    .sec-head { scroll-margin-top: 52px; }
+    h1 { font-size: 32px; }
+    .equation { gap: 10px; }
+    .eq-term { font-size: 20px; padding: 10px 16px; }
+    .eq-op { font-size: 20px; }
+    .t-account-demo { grid-template-columns: 1fr; }
+    .flow-vis { grid-template-columns: 1fr; }
+    .flow-arrow-center { transform: rotate(90deg); }
+    .acct-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 480px) {
+    .acct-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <nav class="toc" id="toc">
+    <div class="toc-title">Contents</div>
+    <a href="#s1">The Equation</a>
+    <a href="#s2">Account Types</a>
+    <a href="#s3">Debits & Credits</a>
+    <a href="#s4">T-Accounts</a>
+    <a href="#s5">Journal Entries</a>
+    <a href="#s6">Live Examples</a>
+  </nav>
+
+  <div class="main">
+
+    <h1 class="anim" style="--i:0">Double-Entry<br><span>Accounting</span></h1>
+    <p class="subtitle anim" style="--i:1">the foundation of every financial system &mdash; from your bank to Stripe</p>
+
+    <!-- ===== SECTION 1: THE EQUATION ===== -->
+    <div id="s1" class="sec-head anim" style="--i:2; color: var(--gold);">
+      <span class="dot" style="background: var(--gold)"></span> The Fundamental Equation
+    </div>
+
+    <div class="ve-card ve-card--hero equation-hero anim" style="--i:3">
+      <h2>Every financial system is built on one identity</h2>
+      <div class="equation">
+        <div class="eq-term eq-term--asset">Assets</div>
+        <div class="eq-op">=</div>
+        <div class="eq-term eq-term--liability">Liabilities</div>
+        <div class="eq-op">+</div>
+        <div class="eq-term eq-term--equity">Equity</div>
+      </div>
+      <p class="equation-note">
+        <strong>What you own</strong> always equals <strong>what you owe</strong> plus <strong>what you're worth.</strong>
+        Every transaction in the system must keep this equation balanced. That's the entire point of double-entry accounting &mdash; it's a self-checking system where errors are impossible if you follow the rules.
+      </p>
+    </div>
+
+    <div class="callout anim" style="--i:4">
+      <strong>Why "double-entry"?</strong> Every transaction is recorded in at least two accounts &mdash; one debit and one credit. The amounts must always be equal. This means every transaction preserves the equation above. If it doesn't balance, the system rejects it.
+    </div>
+
+    <!-- ===== SECTION 2: ACCOUNT TYPES ===== -->
+    <div id="s2" class="sec-head anim" style="--i:5; color: var(--blue);">
+      <span class="dot" style="background: var(--blue)"></span> The Five Account Types
+    </div>
+
+    <p class="lead anim" style="--i:6">Every account in the chart of accounts falls into one of five categories. These are the building blocks of the entire ledger.</p>
+
+    <div class="acct-grid">
+      <div class="acct-card acct-card--asset anim" style="--i:7">
+        <div class="acct-type">Asset</div>
+        <h3>What you own</h3>
+        <p class="desc">Resources with economic value. Things you can use or convert to cash.</p>
+        <div class="acct-examples">
+          <span>Checking Account</span>
+          <span>Savings</span>
+          <span>Equipment</span>
+          <span>Accounts Receivable</span>
+        </div>
+      </div>
+      <div class="acct-card acct-card--liability anim" style="--i:8">
+        <div class="acct-type">Liability</div>
+        <h3>What you owe</h3>
+        <p class="desc">Obligations to pay. Debts that reduce your net worth.</p>
+        <div class="acct-examples">
+          <span>Credit Card</span>
+          <span>Mortgage</span>
+          <span>Student Loans</span>
+          <span>Accounts Payable</span>
+        </div>
+      </div>
+      <div class="acct-card acct-card--equity anim" style="--i:9">
+        <div class="acct-type">Equity</div>
+        <h3>What you're worth</h3>
+        <p class="desc">The residual interest: assets minus liabilities. Your net worth.</p>
+        <div class="acct-examples">
+          <span>Opening Balance</span>
+          <span>Retained Earnings</span>
+          <span>Owner's Capital</span>
+        </div>
+      </div>
+      <div class="acct-card acct-card--income anim" style="--i:10">
+        <div class="acct-type">Income</div>
+        <h3>What you earn</h3>
+        <p class="desc">Money flowing in. Increases equity over time.</p>
+        <div class="acct-examples">
+          <span>Salary</span>
+          <span>Freelance Income</span>
+          <span>Interest Earned</span>
+          <span>Dividends</span>
+        </div>
+      </div>
+      <div class="acct-card acct-card--expense anim" style="--i:11">
+        <div class="acct-type">Expense</div>
+        <h3>What you spend</h3>
+        <p class="desc">Money flowing out. Decreases equity over time.</p>
+        <div class="acct-examples">
+          <span>Rent</span>
+          <span>Groceries</span>
+          <span>Utilities</span>
+          <span>Coffee</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout anim" style="--i:12">
+      <strong>The expanded equation:</strong> Assets + Expenses = Liabilities + Equity + Income. Income and expenses are temporary accounts that flow into equity at the end of each period. This is how your spending and earning affect your net worth.
+    </div>
+
+    <!-- ===== SECTION 3: DEBITS & CREDITS ===== -->
+    <div id="s3" class="sec-head anim" style="--i:13; color: var(--gold);">
+      <span class="dot" style="background: var(--gold)"></span> Debits & Credits
+    </div>
+
+    <p class="lead anim" style="--i:14">Forget "debit = bad, credit = good." In accounting, debit simply means <strong>left side</strong> and credit means <strong>right side</strong> of an account. What matters is which side <em>increases</em> each account type.</p>
+
+    <div class="side-labels anim" style="--i:15">
+      <div class="side-label">
+        <div class="swatch" style="background: var(--gold-dim); border-color: var(--gold);"></div>
+        <span style="color: var(--gold); font-family: var(--font-mono); font-weight: 600;">Debit</span>
+        <span style="color: var(--text-dim);">&mdash; left side of the account</span>
+      </div>
+      <div class="side-label">
+        <div class="swatch" style="background: var(--teal-dim); border-color: var(--teal);"></div>
+        <span style="color: var(--teal); font-family: var(--font-mono); font-weight: 600;">Credit</span>
+        <span style="color: var(--text-dim);">&mdash; right side of the account</span>
+      </div>
+    </div>
+
+    <div class="dc-table-wrap anim" style="--i:16">
+      <table class="dc-table">
+        <thead>
+          <tr>
+            <th>Account Type</th>
+            <th>Normal Balance</th>
+            <th style="text-align:center">Debit does...</th>
+            <th style="text-align:center">Credit does...</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="type-badge badge--asset">Asset</span></td>
+            <td><span class="normal-side">Debit</span></td>
+            <td style="text-align:center" class="increase">Increase</td>
+            <td style="text-align:center" class="decrease">Decrease</td>
+          </tr>
+          <tr>
+            <td><span class="type-badge badge--expense">Expense</span></td>
+            <td><span class="normal-side">Debit</span></td>
+            <td style="text-align:center" class="increase">Increase</td>
+            <td style="text-align:center" class="decrease">Decrease</td>
+          </tr>
+          <tr>
+            <td><span class="type-badge badge--liability">Liability</span></td>
+            <td><span class="normal-side">Credit</span></td>
+            <td style="text-align:center" class="decrease">Decrease</td>
+            <td style="text-align:center" class="increase">Increase</td>
+          </tr>
+          <tr>
+            <td><span class="type-badge badge--equity">Equity</span></td>
+            <td><span class="normal-side">Credit</span></td>
+            <td style="text-align:center" class="decrease">Decrease</td>
+            <td style="text-align:center" class="increase">Increase</td>
+          </tr>
+          <tr>
+            <td><span class="type-badge badge--income">Income</span></td>
+            <td><span class="normal-side">Credit</span></td>
+            <td style="text-align:center" class="decrease">Decrease</td>
+            <td style="text-align:center" class="increase">Increase</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout anim" style="--i:17">
+      <strong>The pattern:</strong> Assets and Expenses are on the <em>left</em> side of the equation &mdash; they increase with debits. Liabilities, Equity, and Income are on the <em>right</em> side &mdash; they increase with credits. The equation stays balanced because debits always equal credits.
+    </div>
+
+    <!-- ===== SECTION 4: T-ACCOUNTS ===== -->
+    <div id="s4" class="sec-head anim" style="--i:18; color: var(--teal);">
+      <span class="dot" style="background: var(--teal)"></span> T-Accounts
+    </div>
+
+    <p class="lead anim" style="--i:19">A T-account is the visual representation of a single account. The left side records debits, the right side records credits. Click "Run Example" to see a salary deposit flow through two T-accounts.</p>
+
+    <div style="margin-bottom: 16px" class="anim" style="--i:20">
+      <button class="example-tab active" onclick="runTAccountDemo()" id="t-demo-btn">Run Example: Receive $3,000 Salary</button>
+      <button class="example-tab" onclick="resetTAccountDemo()" id="t-reset-btn">Reset</button>
+    </div>
+
+    <div class="t-account-demo anim" style="--i:20">
+      <div class="t-account">
+        <div class="t-header" style="color: var(--asset-color);">Checking Account <span style="font-size:10px;color:var(--text-dim)">(Asset)</span></div>
+        <div class="t-body">
+          <div class="t-side t-side--left">
+            <div class="t-side-label" style="color:var(--gold)">Debit (+)</div>
+            <div class="t-entry" id="t1-debit">
+              <span>Salary</span>
+              <span class="t-amount" style="color:var(--gold)">$3,000</span>
+            </div>
+            <div class="t-total" id="t1-total">
+              <span>Total</span>
+              <span style="color:var(--gold)">$3,000</span>
+            </div>
+          </div>
+          <div class="t-side">
+            <div class="t-side-label" style="color:var(--teal)">Credit (-)</div>
+          </div>
+        </div>
+      </div>
+      <div class="t-account">
+        <div class="t-header" style="color: var(--income-color);">Salary Income <span style="font-size:10px;color:var(--text-dim)">(Income)</span></div>
+        <div class="t-body">
+          <div class="t-side t-side--left">
+            <div class="t-side-label" style="color:var(--gold)">Debit (-)</div>
+          </div>
+          <div class="t-side">
+            <div class="t-side-label" style="color:var(--teal)">Credit (+)</div>
+            <div class="t-entry" id="t2-credit">
+              <span>Salary</span>
+              <span class="t-amount" style="color:var(--teal)">$3,000</span>
+            </div>
+            <div class="t-total" id="t2-total">
+              <span>Total</span>
+              <span style="color:var(--teal)">$3,000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION 5: JOURNAL ENTRIES ===== -->
+    <div id="s5" class="sec-head anim" style="--i:21; color: var(--green);">
+      <span class="dot" style="background: var(--green)"></span> Journal Entries
+    </div>
+
+    <p class="lead anim" style="--i:22">A journal entry is the official record of a transaction. It lists every account affected, whether it's debited or credited, and the amount. The total debits must always equal total credits.</p>
+
+    <div class="journal-entry anim" style="--i:23; margin-bottom: 24px;">
+      <div class="je-header">
+        <span class="je-desc">Receive Monthly Salary</span>
+        <span class="je-date">2026-03-01</span>
+      </div>
+      <div class="je-line-header">
+        <span>Account</span>
+        <span style="text-align:right">Debit</span>
+        <span style="text-align:right">Credit</span>
+      </div>
+      <div class="je-lines">
+        <div class="je-line visible" style="opacity:1;transform:none">
+          <span class="acct-name">Checking Account</span>
+          <span class="amount amount--debit">$3,000.00</span>
+          <span class="amount"></span>
+        </div>
+        <div class="je-line visible" style="opacity:1;transform:none">
+          <span class="acct-name indented">Salary Income</span>
+          <span class="amount"></span>
+          <span class="amount amount--credit">$3,000.00</span>
+        </div>
+      </div>
+      <div class="je-totals">
+        <span>Totals</span>
+        <span class="total-debit">$3,000.00</span>
+        <span class="total-credit">$3,000.00</span>
+      </div>
+    </div>
+
+    <div class="callout anim" style="--i:24">
+      <strong>Reading a journal entry:</strong> Debited accounts are listed first (flush left). Credited accounts are indented below. The debit and credit columns must add up to the same total. In our ledger API, we use <code style="font-family:var(--font-mono);font-size:12px;background:var(--gold-dim);color:var(--gold);padding:1px 5px;border-radius:3px">amount_cents</code> (positive for debits, negative for credits) so every entry sums to zero.
+    </div>
+
+    <!-- ===== SECTION 6: INTERACTIVE EXAMPLES ===== -->
+    <div id="s6" class="sec-head anim" style="--i:25; color: var(--gold);">
+      <span class="dot" style="background: var(--gold)"></span> Real-World Examples
+    </div>
+
+    <p class="lead anim" style="--i:26">Click a transaction below to see its journal entry, the flow between accounts, and how balances change.</p>
+
+    <div class="example-tabs anim" style="--i:27">
+      <button class="example-tab active" onclick="showExample(0, this)">Buy $5 Coffee</button>
+      <button class="example-tab" onclick="showExample(1, this)">Receive $3,000 Salary</button>
+      <button class="example-tab" onclick="showExample(2, this)">Pay $1,500 Rent</button>
+      <button class="example-tab" onclick="showExample(3, this)">Pay Credit Card $500</button>
+    </div>
+
+    <div id="example-display" class="anim" style="--i:28">
+      <!-- Journal Entry -->
+      <div class="journal-entry" id="ex-journal" style="margin-bottom: 24px;">
+        <div class="je-header">
+          <span class="je-desc" id="ex-desc"></span>
+          <span class="je-date" id="ex-date">2026-03-03</span>
+        </div>
+        <div class="je-line-header">
+          <span>Account</span>
+          <span style="text-align:right">Debit</span>
+          <span style="text-align:right">Credit</span>
+        </div>
+        <div class="je-lines" id="ex-lines"></div>
+        <div class="je-totals" id="ex-totals">
+          <span>Totals</span>
+          <span class="total-debit" id="ex-total-debit"></span>
+          <span class="total-credit" id="ex-total-credit"></span>
+        </div>
+      </div>
+
+      <!-- Flow Visualization -->
+      <div class="flow-vis" id="ex-flow">
+        <div class="flow-box" id="flow-left">
+          <div class="flow-label" id="flow-left-label">DEBIT</div>
+          <div class="flow-acct" id="flow-left-acct"></div>
+          <div class="flow-amount" id="flow-left-amt" style="color:var(--gold)"></div>
+        </div>
+        <div class="flow-arrow-center">
+          <svg id="flow-arrow-svg" viewBox="0 0 48 24">
+            <path d="M4 12 L36 12 M30 6 L36 12 L30 18" />
+          </svg>
+          <span class="arrow-label">balanced</span>
+        </div>
+        <div class="flow-box" id="flow-right">
+          <div class="flow-label" id="flow-right-label">CREDIT</div>
+          <div class="flow-acct" id="flow-right-acct"></div>
+          <div class="flow-amount" id="flow-right-amt" style="color:var(--teal)"></div>
+        </div>
+      </div>
+
+      <!-- Why it works -->
+      <div class="callout" id="ex-explanation" style="margin-top: 16px;"></div>
+
+      <!-- Running Balances -->
+      <h3 style="margin-top:28px; margin-bottom:12px">Balances After This Transaction</h3>
+      <div class="balance-bar" id="ex-balances"></div>
+    </div>
+
+    <div style="height: 80px"></div>
+
+  </div><!-- /main -->
+</div><!-- /wrap -->
+
+<script>
+// ===== T-Account Demo =====
+function runTAccountDemo() {
+  const d = document.getElementById('t1-debit');
+  const c = document.getElementById('t2-credit');
+  const t1 = document.getElementById('t1-total');
+  const t2 = document.getElementById('t2-total');
+  d.classList.add('visible');
+  setTimeout(() => c.classList.add('visible'), 300);
+  setTimeout(() => { t1.classList.add('visible'); t2.classList.add('visible'); }, 600);
+}
+function resetTAccountDemo() {
+  ['t1-debit','t2-credit','t1-total','t2-total'].forEach(id => {
+    document.getElementById(id).classList.remove('visible');
+  });
+}
+
+// ===== Interactive Examples =====
+const examples = [
+  {
+    desc: 'Buy $5 Coffee',
+    lines: [
+      { acct: 'Coffee Expense', type: 'expense', debit: 500, credit: 0 },
+      { acct: 'Checking Account', type: 'asset', debit: 0, credit: 500, indent: true },
+    ],
+    flow: {
+      left: { label: 'DEBIT', acct: 'Coffee Expense', type: 'Expense', amt: '$5.00' },
+      right: { label: 'CREDIT', acct: 'Checking Account', type: 'Asset', amt: '$5.00' },
+    },
+    explanation: '<strong>What happened:</strong> You spent $5 on coffee. The Expense account increases (debit) because you spent money. The Asset account decreases (credit) because cash left your checking. The equation stays balanced: assets went down by $5, and expenses went up by $5 (which reduces equity by $5).',
+    balances: [
+      { name: 'Checking', val: '$2,995.00', changed: true },
+      { name: 'Coffee Expense', val: '$5.00', changed: true },
+      { name: 'Credit Card', val: '$0.00', changed: false },
+      { name: 'Salary Income', val: '$3,000.00', changed: false },
+    ]
+  },
+  {
+    desc: 'Receive $3,000 Salary',
+    lines: [
+      { acct: 'Checking Account', type: 'asset', debit: 300000, credit: 0 },
+      { acct: 'Salary Income', type: 'income', debit: 0, credit: 300000, indent: true },
+    ],
+    flow: {
+      left: { label: 'DEBIT', acct: 'Checking Account', type: 'Asset', amt: '$3,000.00' },
+      right: { label: 'CREDIT', acct: 'Salary Income', type: 'Income', amt: '$3,000.00' },
+    },
+    explanation: '<strong>What happened:</strong> You received your paycheck. The Asset account increases (debit) because cash entered your checking. The Income account increases (credit) because you earned money. Assets go up, equity goes up (via income) &mdash; the equation balances.',
+    balances: [
+      { name: 'Checking', val: '$3,000.00', changed: true },
+      { name: 'Coffee Expense', val: '$0.00', changed: false },
+      { name: 'Credit Card', val: '$0.00', changed: false },
+      { name: 'Salary Income', val: '$3,000.00', changed: true },
+    ]
+  },
+  {
+    desc: 'Pay $1,500 Rent',
+    lines: [
+      { acct: 'Rent Expense', type: 'expense', debit: 150000, credit: 0 },
+      { acct: 'Checking Account', type: 'asset', debit: 0, credit: 150000, indent: true },
+    ],
+    flow: {
+      left: { label: 'DEBIT', acct: 'Rent Expense', type: 'Expense', amt: '$1,500.00' },
+      right: { label: 'CREDIT', acct: 'Checking Account', type: 'Asset', amt: '$1,500.00' },
+    },
+    explanation: '<strong>What happened:</strong> You paid rent. Expense increases (debit) because you consumed a service. Asset decreases (credit) because money left your account. Same pattern as buying coffee, just a larger amount. The equation: assets down $1,500, equity effectively down $1,500 (via expenses).',
+    balances: [
+      { name: 'Checking', val: '$1,500.00', changed: true },
+      { name: 'Rent Expense', val: '$1,500.00', changed: true },
+      { name: 'Credit Card', val: '$0.00', changed: false },
+      { name: 'Salary Income', val: '$3,000.00', changed: false },
+    ]
+  },
+  {
+    desc: 'Pay Off $500 Credit Card',
+    lines: [
+      { acct: 'Credit Card', type: 'liability', debit: 50000, credit: 0 },
+      { acct: 'Checking Account', type: 'asset', debit: 0, credit: 50000, indent: true },
+    ],
+    flow: {
+      left: { label: 'DEBIT', acct: 'Credit Card', type: 'Liability', amt: '$500.00' },
+      right: { label: 'CREDIT', acct: 'Checking Account', type: 'Asset', amt: '$500.00' },
+    },
+    explanation: '<strong>What happened:</strong> You paid down your credit card balance. The Liability decreases (debit) because you owe less. The Asset decreases (credit) because cash left your account. Both sides of the equation decrease equally &mdash; assets and liabilities each drop by $500.',
+    balances: [
+      { name: 'Checking', val: '$2,500.00', changed: true },
+      { name: 'Coffee Expense', val: '$0.00', changed: false },
+      { name: 'Credit Card', val: '-$500.00', changed: true },
+      { name: 'Salary Income', val: '$3,000.00', changed: false },
+    ]
+  },
+];
+
+function formatCents(cents) {
+  const abs = Math.abs(cents);
+  return '$' + (abs / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function showExample(idx, btn) {
+  // Update active tab
+  document.querySelectorAll('.example-tabs .example-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const ex = examples[idx];
+
+  // Journal entry
+  document.getElementById('ex-desc').textContent = ex.desc;
+  const linesEl = document.getElementById('ex-lines');
+  linesEl.innerHTML = '';
+
+  let totalDebit = 0, totalCredit = 0;
+  ex.lines.forEach((line, i) => {
+    totalDebit += line.debit;
+    totalCredit += line.credit;
+    const div = document.createElement('div');
+    div.className = 'je-line';
+    div.innerHTML = `
+      <span class="acct-name${line.indent ? ' indented' : ''}">${line.acct}</span>
+      <span class="amount ${line.debit ? 'amount--debit' : ''}">${line.debit ? formatCents(line.debit) : ''}</span>
+      <span class="amount ${line.credit ? 'amount--credit' : ''}">${line.credit ? formatCents(line.credit) : ''}</span>
+    `;
+    linesEl.appendChild(div);
+    setTimeout(() => div.classList.add('visible'), 100 + i * 150);
+  });
+
+  document.getElementById('ex-total-debit').textContent = formatCents(totalDebit);
+  document.getElementById('ex-total-credit').textContent = formatCents(totalCredit);
+
+  // Flow visualization
+  const fl = ex.flow;
+  document.getElementById('flow-left-label').textContent = fl.left.label;
+  document.getElementById('flow-left-acct').textContent = fl.left.acct;
+  document.getElementById('flow-left-amt').textContent = fl.left.amt;
+  document.getElementById('flow-right-label').textContent = fl.right.label;
+  document.getElementById('flow-right-acct').textContent = fl.right.acct;
+  document.getElementById('flow-right-amt').textContent = fl.right.amt;
+
+  const leftBox = document.getElementById('flow-left');
+  const rightBox = document.getElementById('flow-right');
+  const arrowSvg = document.getElementById('flow-arrow-svg');
+  leftBox.className = 'flow-box';
+  rightBox.className = 'flow-box';
+  arrowSvg.classList.remove('visible');
+
+  setTimeout(() => {
+    leftBox.classList.add('active-debit');
+    arrowSvg.classList.add('visible');
+  }, 200);
+  setTimeout(() => {
+    rightBox.classList.add('active-credit');
+  }, 500);
+
+  // Explanation
+  document.getElementById('ex-explanation').innerHTML = ex.explanation;
+
+  // Balances
+  const balEl = document.getElementById('ex-balances');
+  balEl.innerHTML = '';
+  ex.balances.forEach((b, i) => {
+    const div = document.createElement('div');
+    div.className = 'bal-item';
+    div.innerHTML = `
+      <div class="bal-name">${b.name}</div>
+      <div class="bal-val">${b.val}</div>
+    `;
+    balEl.appendChild(div);
+    if (b.changed) {
+      setTimeout(() => div.classList.add('changed'), 400 + i * 100);
+    }
+  });
+}
+
+// Initialize first example
+showExample(0, document.querySelector('.example-tabs .example-tab'));
+
+// ===== Scroll Spy =====
+(function() {
+  const toc = document.getElementById('toc');
+  const links = toc.querySelectorAll('a');
+  const sections = [];
+  links.forEach(link => {
+    const id = link.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) sections.push({ id, el, link });
+  });
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const match = sections.find(s => s.el === entry.target);
+        if (match) {
+          match.link.classList.add('active');
+          if (window.innerWidth <= 1000) {
+            match.link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          }
+        }
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  sections.forEach(s => observer.observe(s.el));
+  links.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const id = link.getAttribute('href').slice(1);
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', '#' + id);
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

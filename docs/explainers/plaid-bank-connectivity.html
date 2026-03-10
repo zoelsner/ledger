@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plaid Bank Connectivity — Visual Explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'Fira Code', 'SF Mono', Consolas, monospace;
+    --bg: #0c1222;
+    --surface: #131b2e;
+    --surface2: #1a2540;
+    --surface-elevated: #1e2d4a;
+    --border: rgba(255, 255, 255, 0.06);
+    --border-bright: rgba(255, 255, 255, 0.12);
+    --text: #dbe4f0;
+    --text-dim: #6b7f9e;
+    --teal: #0891b2;
+    --teal-dim: rgba(8, 145, 178, 0.14);
+    --slate: #0369a1;
+    --slate-dim: rgba(3, 105, 161, 0.14);
+    --amber: #d97706;
+    --amber-dim: rgba(217, 119, 6, 0.14);
+    --green: #059669;
+    --green-dim: rgba(5, 150, 105, 0.14);
+    --rose: #be123c;
+    --rose-dim: rgba(190, 18, 60, 0.14);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --surface2: #e8eef4;
+      --surface-elevated: #ffffff;
+      --border: rgba(0, 0, 0, 0.07);
+      --border-bright: rgba(0, 0, 0, 0.14);
+      --text: #0f172a;
+      --text-dim: #64748b;
+      --teal: #0891b2;
+      --teal-dim: rgba(8, 145, 178, 0.08);
+      --slate: #0369a1;
+      --slate-dim: rgba(3, 105, 161, 0.08);
+      --amber: #b45309;
+      --amber-dim: rgba(180, 83, 9, 0.08);
+      --green: #047857;
+      --green-dim: rgba(4, 120, 87, 0.08);
+      --rose: #9f1239;
+      --rose-dim: rgba(159, 18, 57, 0.08);
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 25% 0%, var(--teal-dim) 0%, transparent 50%),
+      radial-gradient(ellipse at 75% 100%, var(--slate-dim) 0%, transparent 40%);
+    color: var(--text);
+    font-family: var(--font-body);
+    padding: 40px;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  .wrap { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 170px 1fr; gap: 0 40px; }
+  .main { min-width: 0; }
+  .toc { position: sticky; top: 24px; align-self: start; padding: 14px 0; grid-row: 1 / -1; max-height: calc(100dvh - 48px); overflow-y: auto; }
+  .toc::-webkit-scrollbar { width: 3px; }
+  .toc::-webkit-scrollbar-thumb { background: var(--surface-elevated); border-radius: 2px; }
+  .toc-title { font-family: var(--font-mono); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); padding: 0 0 10px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .toc a { display: block; font-size: 11px; color: var(--text-dim); text-decoration: none; padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; transition: all 0.15s; line-height: 1.4; margin-bottom: 1px; }
+  .toc a:hover { color: var(--text); background: var(--surface2); }
+  .toc a.active { color: var(--teal); border-left-color: var(--teal); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .anim { animation: fadeUp 0.45s ease-out both; animation-delay: calc(var(--i, 0) * 0.06s); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; } .mermaid-wrap .mermaid { transition: none; } }
+
+  /* TYPOGRAPHY */
+  h1 { font-size: 40px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 8px; }
+  h1 span { color: var(--teal); }
+  .subtitle { color: var(--text-dim); font-size: 13px; margin-bottom: 44px; font-family: var(--font-mono); }
+  .sec-head { font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; display: flex; align-items: center; gap: 8px; margin-top: 48px; margin-bottom: 20px; scroll-margin-top: 24px; }
+  .sec-head .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 10px; }
+  p.lead { font-size: 16px; color: var(--text-dim); max-width: 700px; margin-bottom: 24px; line-height: 1.7; }
+
+  /* CARDS */
+  .ve-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; }
+  .ve-card--hero { background: var(--surface-elevated); box-shadow: 0 4px 24px rgba(0,0,0,0.15); padding: 32px; }
+
+  /* MERMAID */
+  .mermaid-wrap { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 32px 24px; overflow: auto; margin-bottom: 20px; }
+  .mermaid-wrap .mermaid { display: flex; justify-content: center; transition: transform 0.2s ease; transform-origin: top center; }
+  .zoom-controls { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; z-index: 10; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 2px; }
+  .zoom-controls button { width: 28px; height: 28px; border: none; background: transparent; color: var(--text-dim); font-family: var(--font-mono); font-size: 14px; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s; }
+  .zoom-controls button:hover { background: var(--border); color: var(--text); }
+  .mermaid-wrap.is-zoomed { cursor: grab; }
+  .mermaid-wrap.is-panning { cursor: grabbing; user-select: none; }
+  .mermaid .nodeLabel { font-family: var(--font-body) !important; font-size: 15px !important; color: var(--text) !important; }
+  .mermaid .edgeLabel { font-family: var(--font-mono) !important; font-size: 12px !important; color: var(--text-dim) !important; background-color: var(--bg) !important; }
+  .mermaid .edgeLabel rect { fill: var(--bg) !important; }
+  .mermaid .node rect, .mermaid .node circle, .mermaid .node polygon { stroke-width: 1.5px !important; }
+  .mermaid .messageLine0, .mermaid .messageLine1 { stroke-width: 1.5px !important; }
+  .mermaid .messageText { font-family: var(--font-mono) !important; font-size: 12px !important; }
+  .mermaid .actor { stroke-width: 1.5px !important; }
+  .mermaid .activation0, .mermaid .activation1, .mermaid .activation2 { stroke-width: 1px !important; }
+
+  /* CALLOUT */
+  .callout { background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--teal); border-radius: 0 10px 10px 0; padding: 16px 20px; font-size: 14px; line-height: 1.6; color: var(--text-dim); margin: 20px 0; }
+  .callout strong { color: var(--text); }
+  .callout code { font-family: var(--font-mono); font-size: 12px; background: var(--teal-dim); color: var(--teal); padding: 1px 5px; border-radius: 3px; }
+
+  /* FLOW STEPS */
+  .flow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 20px 0; }
+  .flow-step { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; border-top: 3px solid var(--border); transition: transform 0.2s, box-shadow 0.2s; }
+  .flow-step:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+  .flow-step .step-num { font-family: var(--font-mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+  .flow-step .step-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .flow-step .step-desc { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+  .flow-step code { font-family: var(--font-mono); font-size: 11px; background: var(--teal-dim); color: var(--teal); padding: 1px 5px; border-radius: 3px; }
+
+  /* MAPPING TABLE */
+  .map-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); margin: 20px 0; }
+  .map-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .map-table thead { position: sticky; top: 0; z-index: 2; }
+  .map-table th { background: var(--surface-elevated); font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: 12px 18px; text-align: left; border-bottom: 2px solid var(--border-bright); color: var(--text-dim); }
+  .map-table td { padding: 12px 18px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .map-table tbody tr { background: var(--surface); transition: background 0.15s; }
+  .map-table tbody tr:nth-child(even) { background: var(--surface2); }
+  .map-table tbody tr:hover { background: var(--surface-elevated); }
+  .map-table .badge { font-family: var(--font-mono); font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 4px; display: inline-block; }
+  .badge--plaid { background: var(--slate-dim); color: var(--slate); }
+  .badge--expense { background: var(--amber-dim); color: var(--amber); }
+  .badge--income { background: var(--green-dim); color: var(--green); }
+  .badge--asset { background: var(--teal-dim); color: var(--teal); }
+
+  /* INTERACTIVE MAPPING */
+  .mapping-demo { margin: 24px 0; }
+  .mapping-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .mapping-tab { font-family: var(--font-mono); font-size: 12px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-dim); cursor: pointer; transition: all 0.2s; font-weight: 500; }
+  .mapping-tab:hover { border-color: var(--teal); color: var(--text); }
+  .mapping-tab.active { border-color: var(--teal); background: var(--teal-dim); color: var(--teal); }
+
+  .mapping-result { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch; }
+  .mapping-box { background: var(--surface); border: 2px solid var(--border); border-radius: 10px; padding: 20px; transition: border-color 0.4s, box-shadow 0.4s; }
+  .mapping-box--plaid { border-color: var(--slate); }
+  .mapping-box--ledger { border-color: var(--teal); }
+  .mapping-box .box-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 10px; }
+  .mapping-box .box-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .mapping-box .box-detail { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .mapping-box .box-detail code { font-family: var(--font-mono); font-size: 12px; }
+  .mapping-box .box-amount { font-family: var(--font-mono); font-size: 22px; font-weight: 600; margin-top: 10px; }
+  .mapping-arrow { display: flex; align-items: center; justify-content: center; }
+  .mapping-arrow svg { width: 40px; height: 24px; fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; }
+
+  .je-mini { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .je-mini-row { display: grid; grid-template-columns: 1fr 80px 80px; font-size: 13px; padding: 4px 0; }
+  .je-mini-row.header { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); padding-bottom: 6px; }
+  .je-mini-row span:not(:first-child) { text-align: right; font-family: var(--font-mono); font-size: 12px; }
+  .je-mini-row .dr { color: var(--amber); font-weight: 600; }
+  .je-mini-row .cr { color: var(--teal); font-weight: 600; }
+  .je-mini-row .indent { padding-left: 16px; color: var(--text-dim); }
+
+  /* RESPONSIVE */
+  @media (max-width: 1000px) {
+    .wrap { grid-template-columns: 1fr; }
+    body { padding: 20px; }
+    .toc { position: sticky; top: 0; z-index: 200; max-height: none; display: flex; gap: 4px; align-items: center; overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--bg); border-bottom: 1px solid var(--border); padding: 10px 0; margin: 0 -20px; padding-left: 20px; padding-right: 20px; grid-row: auto; }
+    .toc::-webkit-scrollbar { display: none; }
+    .toc-title { display: none; }
+    .toc a { white-space: nowrap; flex-shrink: 0; border-left: none; border-bottom: 2px solid transparent; border-radius: 4px 4px 0 0; padding: 6px 10px; font-size: 10px; }
+    .toc a.active { border-left: none; border-bottom-color: var(--teal); background: var(--surface); }
+    .main { padding-top: 20px; }
+    .sec-head { scroll-margin-top: 52px; }
+    h1 { font-size: 30px; }
+    .mapping-result { grid-template-columns: 1fr; }
+    .mapping-arrow { transform: rotate(90deg); padding: 8px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="toc" id="toc">
+    <div class="toc-title">Contents</div>
+    <a href="#s1">What is Plaid</a>
+    <a href="#s2">Link Flow</a>
+    <a href="#s3">Token Exchange</a>
+    <a href="#s4">Transaction Sync</a>
+    <a href="#s5">Ledger Mapping</a>
+    <a href="#s6">Categorization</a>
+  </nav>
+
+  <div class="main">
+    <h1 class="anim" style="--i:0">Plaid <span>Bank Connectivity</span></h1>
+    <p class="subtitle anim" style="--i:1">how your app connects to real bank accounts &mdash; tokens, sync, and ledger integration</p>
+
+    <!-- SECTION 1 -->
+    <div id="s1" class="sec-head anim" style="--i:2; color: var(--teal);">
+      <span class="dot" style="background: var(--teal)"></span> What is Plaid
+    </div>
+
+    <div class="ve-card ve-card--hero anim" style="--i:3">
+      <h2>Plaid is the bridge between your app and bank accounts</h2>
+      <p style="color:var(--text-dim); font-size:15px; margin-top:10px; max-width:650px; line-height:1.7;">
+        Instead of building direct integrations with thousands of banks, you integrate with Plaid once. Plaid handles the bank connections, authentication, and data normalization. Your app gets clean, structured transaction data from any supported bank through a single API.
+      </p>
+    </div>
+
+    <div class="flow-steps anim" style="--i:4">
+      <div class="flow-step" style="border-top-color: var(--slate);">
+        <div class="step-num" style="color: var(--slate);">Step 1</div>
+        <div class="step-title">User connects bank</div>
+        <div class="step-desc">Plaid Link widget handles the bank login UI securely in an iframe. Your app never sees bank credentials.</div>
+      </div>
+      <div class="flow-step" style="border-top-color: var(--teal);">
+        <div class="step-num" style="color: var(--teal);">Step 2</div>
+        <div class="step-title">Tokens are exchanged</div>
+        <div class="step-desc">A one-time <code>public_token</code> becomes a permanent <code>access_token</code> that your backend stores.</div>
+      </div>
+      <div class="flow-step" style="border-top-color: var(--amber);">
+        <div class="step-num" style="color: var(--amber);">Step 3</div>
+        <div class="step-title">Sync transactions</div>
+        <div class="step-desc">Call <code>/transactions/sync</code> with a cursor. Get new transactions since the last sync.</div>
+      </div>
+      <div class="flow-step" style="border-top-color: var(--green);">
+        <div class="step-num" style="color: var(--green);">Step 4</div>
+        <div class="step-title">Post to ledger</div>
+        <div class="step-desc">Each transaction becomes a balanced journal entry with a debit and credit line item.</div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div id="s2" class="sec-head anim" style="--i:5; color: var(--slate);">
+      <span class="dot" style="background: var(--slate)"></span> The Link Flow
+    </div>
+
+    <p class="lead anim" style="--i:6">Plaid Link is a drop-in widget that handles bank authentication. The user picks their bank, enters credentials, and Plaid gives your app a token &mdash; you never touch their password.</p>
+
+    <div class="mermaid-wrap anim" style="--i:7">
+      <div class="zoom-controls">
+        <button onclick="zoomDiagram(this, 1.2)" title="Zoom in">+</button>
+        <button onclick="zoomDiagram(this, 0.8)" title="Zoom out">&minus;</button>
+        <button onclick="resetZoom(this)" title="Reset zoom">&#8634;</button>
+      </div>
+      <pre class="mermaid">
+sequenceDiagram
+    participant U as User
+    participant F as Frontend
+    participant B as Go Backend
+    participant P as Plaid API
+
+    Note over F,B: Step 1 - Get a link_token
+    F->>B: POST /api/plaid/link-token
+    B->>P: POST /link/token/create
+    P-->>B: link_token
+    B-->>F: link_token
+
+    Note over U,F: Step 2 - User connects bank
+    F->>U: Open Plaid Link widget
+    U->>F: Select bank, enter credentials
+    F->>P: Plaid Link handles auth
+    P-->>F: public_token (one-time use)
+
+    Note over F,B: Step 3 - Exchange for access_token
+    F->>B: POST /api/plaid/exchange
+    B->>P: POST /item/public_token/exchange
+    P-->>B: access_token + item_id
+    B->>B: Store in plaid_items table
+    B-->>F: PlaidItem (no token exposed)
+      </pre>
+    </div>
+
+    <div class="callout anim" style="--i:8">
+      <strong>Security model:</strong> The <code>public_token</code> is short-lived and one-time-use. Once exchanged, the permanent <code>access_token</code> lives only on your backend &mdash; never sent to the frontend. In production, you'd encrypt it at rest. In Sandbox mode, plaintext is fine.
+    </div>
+
+    <!-- SECTION 3 -->
+    <div id="s3" class="sec-head anim" style="--i:9; color: var(--amber);">
+      <span class="dot" style="background: var(--amber)"></span> Token Exchange
+    </div>
+
+    <p class="lead anim" style="--i:10">Three tokens, three lifetimes. Understanding the token lifecycle is key to building a secure Plaid integration.</p>
+
+    <div class="flow-steps anim" style="--i:11">
+      <div class="flow-step" style="border-top-color: var(--slate);">
+        <div class="step-num" style="color: var(--slate);">Token 1</div>
+        <div class="step-title"><code>link_token</code></div>
+        <div class="step-desc">Created by your backend. Configures what the Link widget can do. Lives for <strong>30 minutes</strong>. One per Link session.</div>
+      </div>
+      <div class="flow-step" style="border-top-color: var(--amber);">
+        <div class="step-num" style="color: var(--amber);">Token 2</div>
+        <div class="step-title"><code>public_token</code></div>
+        <div class="step-desc">Returned by Link after user authenticates. <strong>One-time use</strong>, expires in 30 minutes. Must be exchanged immediately.</div>
+      </div>
+      <div class="flow-step" style="border-top-color: var(--green);">
+        <div class="step-num" style="color: var(--green);">Token 3</div>
+        <div class="step-title"><code>access_token</code></div>
+        <div class="step-desc">Permanent. Used for all subsequent API calls (transaction sync, balance checks). Store securely on your backend. <strong>Never expires.</strong></div>
+      </div>
+    </div>
+
+    <div class="callout anim" style="--i:12">
+      <strong>Sandbox testing:</strong> In Plaid Sandbox mode, use credentials <code>user_good</code> / <code>pass_good</code> in the Link widget. Plaid generates synthetic bank data and transactions automatically. No real bank connection needed.
+    </div>
+
+    <!-- SECTION 4 -->
+    <div id="s4" class="sec-head anim" style="--i:13; color: var(--green);">
+      <span class="dot" style="background: var(--green)"></span> Transaction Sync
+    </div>
+
+    <p class="lead anim" style="--i:14">Plaid uses cursor-based sync instead of date ranges. You store a cursor, and each sync call returns only new transactions since that cursor. No duplicates, no missed data.</p>
+
+    <div class="mermaid-wrap anim" style="--i:15">
+      <div class="zoom-controls">
+        <button onclick="zoomDiagram(this, 1.2)" title="Zoom in">+</button>
+        <button onclick="zoomDiagram(this, 0.8)" title="Zoom out">&minus;</button>
+        <button onclick="resetZoom(this)" title="Reset zoom">&#8634;</button>
+      </div>
+      <pre class="mermaid">
+flowchart TD
+    A["POST /api/plaid/items/{id}/sync"] --> B["Load access_token + cursor from DB"]
+    B --> C["Call Plaid /transactions/sync"]
+    C --> D{"New transactions?"}
+    D -->|"Yes"| E["For each transaction"]
+    D -->|"No"| F["Return synced_count: 0"]
+    E --> G["Convert amount: float dollars to int cents"]
+    G --> H["Categorize: Plaid category to ledger account"]
+    H --> I["Create balanced journal entry"]
+    I --> J["Store plaid_transaction linked to entry"]
+    J --> K{"More transactions?"}
+    K -->|"Yes"| E
+    K -->|"No"| L["Save new cursor to DB"]
+    L --> M["Return synced_count + transactions"]
+      </pre>
+    </div>
+
+    <div class="callout anim" style="--i:16">
+      <strong>Crash safety:</strong> If the sync crashes after calling Plaid but before saving the cursor, the next sync re-fetches the same transactions. The <code>plaid_transaction_id UNIQUE</code> constraint prevents duplicates &mdash; <code>INSERT ... ON CONFLICT DO NOTHING</code> silently skips already-imported transactions.
+    </div>
+
+    <!-- SECTION 5 -->
+    <div id="s5" class="sec-head anim" style="--i:17; color: var(--teal);">
+      <span class="dot" style="background: var(--teal)"></span> Bank to Ledger Mapping
+    </div>
+
+    <p class="lead anim" style="--i:18">Every Plaid transaction becomes one balanced journal entry with exactly two line items. The direction depends on whether money is leaving or entering your account.</p>
+
+    <div class="mapping-demo anim" style="--i:19">
+      <div class="mapping-tabs">
+        <button class="mapping-tab active" onclick="showMapping(0, this)">Buy $5.50 Coffee</button>
+        <button class="mapping-tab" onclick="showMapping(1, this)">Receive $2,000 Paycheck</button>
+        <button class="mapping-tab" onclick="showMapping(2, this)">$85 Electric Bill</button>
+      </div>
+
+      <div class="mapping-result">
+        <div class="mapping-box mapping-box--plaid">
+          <div class="box-label" style="color: var(--slate);">Plaid Transaction</div>
+          <div class="box-title" id="map-plaid-name"></div>
+          <div class="box-detail" id="map-plaid-detail"></div>
+          <div class="box-amount" id="map-plaid-amount"></div>
+        </div>
+        <div class="mapping-arrow">
+          <svg viewBox="0 0 40 24"><path d="M4 12 L28 12 M22 6 L28 12 L22 18" /></svg>
+        </div>
+        <div class="mapping-box mapping-box--ledger">
+          <div class="box-label" style="color: var(--teal);">Ledger Journal Entry</div>
+          <div class="box-title" id="map-ledger-desc"></div>
+          <div class="je-mini">
+            <div class="je-mini-row header"><span>Account</span><span>Debit</span><span>Credit</span></div>
+            <div class="je-mini-row" id="map-line1"></div>
+            <div class="je-mini-row" id="map-line2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout anim" style="--i:20">
+      <strong>Amount convention:</strong> Plaid reports expenses as <em>positive</em> numbers (money leaving the account) and income as <em>negative</em> (money entering). In the ledger, we convert to cents and follow double-entry rules: expense transactions debit the expense account and credit checking; income transactions debit checking and credit the income account.
+    </div>
+
+    <!-- SECTION 6 -->
+    <div id="s6" class="sec-head anim" style="--i:21; color: var(--amber);">
+      <span class="dot" style="background: var(--amber)"></span> Categorization
+    </div>
+
+    <p class="lead anim" style="--i:22">Plaid provides a <code style="font-family:var(--font-mono);font-size:14px;background:var(--teal-dim);color:var(--teal);padding:1px 5px;border-radius:3px">personal_finance_category</code> on each transaction. We map these to ledger account names. Unknown categories fall back to "General Expenses".</p>
+
+    <div class="map-table-wrap anim" style="--i:23">
+      <table class="map-table">
+        <thead>
+          <tr>
+            <th>Plaid Category</th>
+            <th>Ledger Account</th>
+            <th>Account Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="badge badge--plaid">FOOD_AND_DRINK</span></td><td>Food & Dining</td><td><span class="badge badge--expense">Expense</span></td></tr>
+          <tr><td><span class="badge badge--plaid">TRANSPORTATION</span></td><td>Transportation</td><td><span class="badge badge--expense">Expense</span></td></tr>
+          <tr><td><span class="badge badge--plaid">RENT_AND_UTILITIES</span></td><td>Rent & Utilities</td><td><span class="badge badge--expense">Expense</span></td></tr>
+          <tr><td><span class="badge badge--plaid">SHOPPING</span></td><td>Shopping</td><td><span class="badge badge--expense">Expense</span></td></tr>
+          <tr><td><span class="badge badge--plaid">ENTERTAINMENT</span></td><td>Entertainment</td><td><span class="badge badge--expense">Expense</span></td></tr>
+          <tr><td><span class="badge badge--plaid">TRAVEL</span></td><td>Travel</td><td><span class="badge badge--expense">Expense</span></td></tr>
+          <tr><td><span class="badge badge--plaid">HEALTHCARE</span></td><td>Healthcare</td><td><span class="badge badge--expense">Expense</span></td></tr>
+          <tr><td><span class="badge badge--plaid">INCOME</span></td><td>Salary Income</td><td><span class="badge badge--income">Income</span></td></tr>
+          <tr><td><span class="badge badge--plaid">TRANSFER_IN</span></td><td>Transfers</td><td><span class="badge badge--asset">Asset</span></td></tr>
+          <tr><td><span class="badge badge--plaid">TRANSFER_OUT</span></td><td>Transfers</td><td><span class="badge badge--expense">Expense</span></td></tr>
+          <tr><td style="color:var(--text-dim);font-style:italic">Unknown</td><td>General Expenses</td><td><span class="badge badge--expense">Expense</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout anim" style="--i:24">
+      <strong>Auto-creation:</strong> Ledger accounts are created on-demand during sync using <code>INSERT ... ON CONFLICT (name) DO NOTHING</code>. The first time a "Food & Dining" transaction comes through, the expense account is automatically created. Subsequent transactions reuse it.
+    </div>
+
+    <div style="height: 60px"></div>
+  </div>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk/dist/mermaid-layout-elk.esm.min.mjs';
+
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  mermaid.registerLayoutLoaders(elkLayouts);
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    look: 'classic',
+    layout: 'elk',
+    themeVariables: {
+      primaryColor: isDark ? '#1a2540' : '#e0f7fa',
+      primaryBorderColor: isDark ? '#0891b2' : '#0891b2',
+      primaryTextColor: isDark ? '#dbe4f0' : '#0f172a',
+      secondaryColor: isDark ? '#1e2d4a' : '#f0f4f8',
+      secondaryBorderColor: isDark ? '#0369a1' : '#0369a1',
+      secondaryTextColor: isDark ? '#dbe4f0' : '#0f172a',
+      tertiaryColor: isDark ? '#2a2010' : '#fffbeb',
+      tertiaryBorderColor: isDark ? '#d97706' : '#d97706',
+      tertiaryTextColor: isDark ? '#dbe4f0' : '#0f172a',
+      lineColor: isDark ? '#6b7f9e' : '#94a3b8',
+      fontSize: '15px',
+      fontFamily: "'DM Sans', system-ui, sans-serif",
+      actorBkg: isDark ? '#1a2540' : '#e0f7fa',
+      actorBorder: isDark ? '#0891b2' : '#0891b2',
+      actorTextColor: isDark ? '#dbe4f0' : '#0f172a',
+      activationBkgColor: isDark ? '#1e2d4a' : '#e8eef4',
+      activationBorderColor: isDark ? '#0369a1' : '#0369a1',
+      signalColor: isDark ? '#6b7f9e' : '#64748b',
+      signalTextColor: isDark ? '#dbe4f0' : '#0f172a',
+      noteBkgColor: isDark ? '#2a2010' : '#fffbeb',
+      noteTextColor: isDark ? '#dbe4f0' : '#0f172a',
+      noteBorderColor: isDark ? '#d97706' : '#d97706',
+    }
+  });
+</script>
+<script>
+  // Zoom controls
+  function updateZoomState(wrap) {
+    var target = wrap.querySelector('.mermaid');
+    var zoom = parseFloat(target.dataset.zoom || '1');
+    wrap.classList.toggle('is-zoomed', zoom > 1);
+  }
+  function zoomDiagram(btn, factor) {
+    var wrap = btn.closest('.mermaid-wrap');
+    var target = wrap.querySelector('.mermaid');
+    var current = parseFloat(target.dataset.zoom || '1');
+    var next = Math.min(Math.max(current * factor, 0.3), 5);
+    target.dataset.zoom = next;
+    target.style.transform = 'scale(' + next + ')';
+    updateZoomState(wrap);
+  }
+  function resetZoom(btn) {
+    var wrap = btn.closest('.mermaid-wrap');
+    var target = wrap.querySelector('.mermaid');
+    target.dataset.zoom = '1';
+    target.style.transform = 'scale(1)';
+    updateZoomState(wrap);
+  }
+  document.querySelectorAll('.mermaid-wrap').forEach(function(wrap) {
+    wrap.addEventListener('wheel', function(e) {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      var target = wrap.querySelector('.mermaid');
+      var current = parseFloat(target.dataset.zoom || '1');
+      var factor = e.deltaY < 0 ? 1.1 : 0.9;
+      var next = Math.min(Math.max(current * factor, 0.3), 5);
+      target.dataset.zoom = next;
+      target.style.transform = 'scale(' + next + ')';
+      updateZoomState(wrap);
+    }, { passive: false });
+    var startX, startY, scrollL, scrollT;
+    wrap.addEventListener('mousedown', function(e) {
+      if (e.target.closest('.zoom-controls')) return;
+      var target = wrap.querySelector('.mermaid');
+      if (parseFloat(target.dataset.zoom || '1') <= 1) return;
+      wrap.classList.add('is-panning');
+      startX = e.clientX; startY = e.clientY;
+      scrollL = wrap.scrollLeft; scrollT = wrap.scrollTop;
+    });
+    window.addEventListener('mousemove', function(e) {
+      if (!wrap.classList.contains('is-panning')) return;
+      wrap.scrollLeft = scrollL - (e.clientX - startX);
+      wrap.scrollTop = scrollT - (e.clientY - startY);
+    });
+    window.addEventListener('mouseup', function() { wrap.classList.remove('is-panning'); });
+  });
+
+  // Interactive mapping demo
+  const mappings = [
+    {
+      plaidName: 'Starbucks',
+      plaidDetail: 'Category: <code>FOOD_AND_DRINK</code><br>Plaid amount: <code>5.50</code> (positive = money out)',
+      plaidAmount: '$5.50',
+      plaidAmountColor: 'var(--amber)',
+      ledgerDesc: 'Plaid: Starbucks',
+      line1: '<span>Food & Dining</span><span class="dr">$5.50</span><span></span>',
+      line2: '<span class="indent">Plaid Checking</span><span></span><span class="cr">$5.50</span>',
+    },
+    {
+      plaidName: 'Direct Deposit - ACME Corp',
+      plaidDetail: 'Category: <code>INCOME</code><br>Plaid amount: <code>-2000.00</code> (negative = money in)',
+      plaidAmount: '-$2,000.00',
+      plaidAmountColor: 'var(--green)',
+      ledgerDesc: 'Plaid: Direct Deposit - ACME Corp',
+      line1: '<span>Plaid Checking</span><span class="dr">$2,000.00</span><span></span>',
+      line2: '<span class="indent">Salary Income</span><span></span><span class="cr">$2,000.00</span>',
+    },
+    {
+      plaidName: 'City Electric Co',
+      plaidDetail: 'Category: <code>RENT_AND_UTILITIES</code><br>Plaid amount: <code>85.00</code> (positive = money out)',
+      plaidAmount: '$85.00',
+      plaidAmountColor: 'var(--amber)',
+      ledgerDesc: 'Plaid: City Electric Co',
+      line1: '<span>Rent & Utilities</span><span class="dr">$85.00</span><span></span>',
+      line2: '<span class="indent">Plaid Checking</span><span></span><span class="cr">$85.00</span>',
+    },
+  ];
+
+  function showMapping(idx, btn) {
+    document.querySelectorAll('.mapping-tab').forEach(t => t.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const m = mappings[idx];
+    document.getElementById('map-plaid-name').textContent = m.plaidName;
+    document.getElementById('map-plaid-detail').innerHTML = m.plaidDetail;
+    document.getElementById('map-plaid-amount').textContent = m.plaidAmount;
+    document.getElementById('map-plaid-amount').style.color = m.plaidAmountColor;
+    document.getElementById('map-ledger-desc').textContent = m.ledgerDesc;
+    document.getElementById('map-line1').innerHTML = m.line1;
+    document.getElementById('map-line2').innerHTML = m.line2;
+  }
+  showMapping(0, document.querySelector('.mapping-tab'));
+
+  // Scroll spy
+  (function() {
+    const toc = document.getElementById('toc');
+    const links = toc.querySelectorAll('a');
+    const sections = [];
+    links.forEach(link => {
+      const id = link.getAttribute('href').slice(1);
+      const el = document.getElementById(id);
+      if (el) sections.push({ id, el, link });
+    });
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          links.forEach(l => l.classList.remove('active'));
+          const match = sections.find(s => s.el === entry.target);
+          if (match) {
+            match.link.classList.add('active');
+            if (window.innerWidth <= 1000) match.link.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          }
+        }
+      });
+    }, { rootMargin: '-10% 0px -80% 0px' });
+    sections.forEach(s => observer.observe(s.el));
+    links.forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const id = link.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', '#' + id); }
+      });
+    });
+  })();
+</script>
+</body>
+</html>
